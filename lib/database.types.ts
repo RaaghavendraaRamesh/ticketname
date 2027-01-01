@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "events": {
                   Row: {
-                    "artist": string,"created_at": string,"description": string,"id": string,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
+                    "artist": string,"created_at": string,"description": string,"id": string,"layout": string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "artist": string,"created_at"?: string,"description": string,"id"?: string,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
+                    "artist": string,"created_at"?: string,"description": string,"id"?: string,"layout"?: string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
                   }
                   Update: {
-                    "artist"?: string,"created_at"?: string,"description"?: string,"id"?: string,"organiser_id"?: string,"poster"?: string,"starts_at"?: string,"title"?: string,"venue"?: string
+                    "artist"?: string,"created_at"?: string,"description"?: string,"id"?: string,"layout"?: string | null,"organiser_id"?: string,"poster"?: string,"starts_at"?: string,"title"?: string,"venue"?: string
                   }
                   Relationships: [
                     {
@@ -25,16 +25,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"listings": {
+                },"layout_sections": {
                   Row: {
-                    "created_at": string,"face_value_sen": number,"id": string,"price_sen": number,"seller_id": string,"status": Database["public"]['Enums']["listing_status"],"ticket_id": string,"ticket_type_id": string
+                    "layout": string,"row_seats": number,"seat_rows": number,"section": string,"tier": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"face_value_sen": number,"id"?: string,"price_sen": number,"seller_id": string,"status"?: Database["public"]['Enums']["listing_status"],"ticket_id": string,"ticket_type_id": string
+                    "layout": string,"row_seats": number,"seat_rows": number,"section": string,"tier": number
                   }
                   Update: {
-                    "created_at"?: string,"face_value_sen"?: number,"id"?: string,"price_sen"?: number,"seller_id"?: string,"status"?: Database["public"]['Enums']["listing_status"],"ticket_id"?: string,"ticket_type_id"?: string
+                    "layout"?: string,"row_seats"?: number,"seat_rows"?: number,"section"?: string,"tier"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"listings": {
+                  Row: {
+                    "created_at": string,"face_value_sen": number,"id": string,"price_sen": number,"seat_number": number | null,"seat_row": number | null,"section": string | null,"seller_id": string,"status": Database["public"]['Enums']["listing_status"],"ticket_id": string,"ticket_type_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"face_value_sen": number,"id"?: string,"price_sen": number,"seat_number"?: number | null,"seat_row"?: number | null,"section"?: string | null,"seller_id": string,"status"?: Database["public"]['Enums']["listing_status"],"ticket_id": string,"ticket_type_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"face_value_sen"?: number,"id"?: string,"price_sen"?: number,"seat_number"?: number | null,"seat_row"?: number | null,"section"?: string | null,"seller_id"?: string,"status"?: Database["public"]['Enums']["listing_status"],"ticket_id"?: string,"ticket_type_id"?: string
                   }
                   Relationships: [
                     {
@@ -143,14 +157,14 @@ isOneToOne: false
                   ]
                 },"ticket_types": {
                   Row: {
-                    "capacity": number,"event_id": string,"id": string,"name": string,"price_sen": number,"sold": number
+                    "capacity": number,"event_id": string,"id": string,"name": string,"price_sen": number,"sold": number,"tier": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity": number,"event_id": string,"id"?: string,"name": string,"price_sen": number,"sold"?: number
+                    "capacity": number,"event_id": string,"id"?: string,"name": string,"price_sen": number,"sold"?: number,"tier"?: number | null
                   }
                   Update: {
-                    "capacity"?: number,"event_id"?: string,"id"?: string,"name"?: string,"price_sen"?: number,"sold"?: number
+                    "capacity"?: number,"event_id"?: string,"id"?: string,"name"?: string,"price_sen"?: number,"sold"?: number,"tier"?: number | null
                   }
                   Relationships: [
                     {
@@ -169,14 +183,14 @@ isOneToOne: false
                   ]
                 },"tickets": {
                   Row: {
-                    "created_at": string,"event_id": string,"face_value_sen": number,"id": string,"owner_id": string,"status": Database["public"]['Enums']["ticket_status"],"ticket_type_id": string,"used_at": string | null
+                    "created_at": string,"event_id": string,"face_value_sen": number,"id": string,"owner_id": string,"seat_number": number | null,"seat_row": number | null,"section": string | null,"status": Database["public"]['Enums']["ticket_status"],"ticket_type_id": string,"used_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"event_id": string,"face_value_sen": number,"id"?: string,"owner_id": string,"status"?: Database["public"]['Enums']["ticket_status"],"ticket_type_id": string,"used_at"?: string | null
+                    "created_at"?: string,"event_id": string,"face_value_sen": number,"id"?: string,"owner_id": string,"seat_number"?: number | null,"seat_row"?: number | null,"section"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"ticket_type_id": string,"used_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"event_id"?: string,"face_value_sen"?: number,"id"?: string,"owner_id"?: string,"status"?: Database["public"]['Enums']["ticket_status"],"ticket_type_id"?: string,"used_at"?: string | null
+                    "created_at"?: string,"event_id"?: string,"face_value_sen"?: number,"id"?: string,"owner_id"?: string,"seat_number"?: number | null,"seat_row"?: number | null,"section"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"ticket_type_id"?: string,"used_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -211,7 +225,7 @@ isOneToOne: false
 { Args: { "p_listing_id": string,"p_payment_method": Database["public"]['Enums']["payment_method"] }; Returns: string
                            },
 "buy_ticket":
-{ Args: { "p_payment_method": Database["public"]['Enums']["payment_method"],"p_price_sen": number,"p_ticket_type_id": string }; Returns: string
+{ Args: { "p_payment_method": Database["public"]['Enums']["payment_method"],"p_price_sen": number,"p_row"?: number,"p_seat"?: number,"p_section"?: string,"p_ticket_type_id": string }; Returns: string
                            },
 "cancel_listing":
 { Args: { "p_ticket_id": string }; Returns: undefined
@@ -227,6 +241,16 @@ isOneToOne: false
                            },
 "save_event":
 { Args: { "p_event": Json,"p_event_id": string,"p_types": Json }; Returns: string
+                           },
+"section_availability":
+{ Args: { "p_event_id": string }; Returns: {
+              "row_seats": number,"seat_rows": number,"section": string,"taken": number,"tier": number
+            }[]
+                           },
+"taken_seats":
+{ Args: { "p_event_id": string,"p_section": string }; Returns: {
+              "seat_number": number,"seat_row": number
+            }[]
                            }
           }
           Enums: {

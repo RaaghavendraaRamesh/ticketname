@@ -10,10 +10,11 @@ type Props = {
   code: string;
   holder: string;
   typeName: string;
+  seat: string | null;
   event: { title: string; artist: string; venue: string; starts_at: string; poster: string };
 };
 
-export function WalletPass({ code, holder, typeName, event }: Props) {
+export function WalletPass({ code, holder, typeName, seat, event }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -49,6 +50,7 @@ export function WalletPass({ code, holder, typeName, event }: Props) {
             <Field label="Starts" value={time(event.starts_at)} right />
             <Field label="Ticket" value={typeName} />
             <Field label="Admits" value="1" right />
+            {seat && <div className="col-span-2"><Field label="Seat" value={seat} /></div>}
             <div className="col-span-2"><Field label="Venue" value={event.venue} /></div>
           </div>
           <div className="px-4 pb-5">

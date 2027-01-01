@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitledPoster } from "@/components/poster";
-import { count, longDate, rm, time } from "@/lib/format";
+import { TIER_COLOURS } from "@/components/seat-map";
+import { count, longDate, rm, seatLabel, time } from "@/lib/format";
+import type { LayoutKey } from "@/lib/layouts";
 import { createClient, getProfile } from "@/lib/supabase/server";
+import { SeatPicker } from "./seat-picker";
 
 export const metadata: Metadata = { title: "Event" };
 
@@ -13,7 +16,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const [supabase, profile] = await Promise.all([createClient(), getProfile()]);
   const { data: event } = await supabase
     .from("events")
-    .select("*, ticket_types(*, listings(id, ticket_id, price_sen, face_value_sen))")
+    .select("*, ticket_types(*, listings(id, ticket_id, price_sen, face_value_sen, section, seat_row, seat_number))")
     .eq("id", id)
     .eq("ticket_types.listings.status", "open")
     .order("price_sen", { referencedTable: "ticket_types", ascending: false })
@@ -24,6 +27,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     ? await supabase.from("tickets").select("id").eq("event_id", id).eq("owner_id", profile.id).eq("status", "listed")
     : { data: null };
   const myListed = new Set(mine?.map((ticket) => ticket.id));
+
+  const { data: sections } = event.layout
+    ? await supabase.rpc("section_availability", { p_event_id: id }).throwOnError()
+    : { data: null };
 
   const onSale = Date.parse(event.starts_at) > Date.now();
   const listings = event.ticket_types
@@ -51,7 +58,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             return (
               <li key={type.id} className="flex items-center justify-between gap-4 py-4">
                 <div>
-                  <p className="font-bold">{type.name}</p>
+                  <p className="flex items-center gap-2 font-bold">
+                    {type.tier && <span aria-hidden className="size-4 rounded" style={{ background: TIER_COLOURS[type.tier - 1] }} />}
+                    {type.name}
+                  </p>
                   <p className="text-lg">{rm(type.price_sen)}</p>
                   {left > 0 && (
                     <p className={`text-sm ${low ? "font-bold text-warn" : "text-muted"}`}>{low ? "Only " : ""}{count(left)} left</p>
@@ -60,12 +70,19 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 {left === 0 ? (
                   <span className="px-2 font-bold text-invalid">Sold out</span>
                 ) : (
-                  onSale && <Link href={`/checkout?type=${type.id}`} aria-label={`Buy ${type.name}`} className="btn btn-primary">Buy</Link>
+                  onSale && !sections && <Link href={`/checkout?type=${type.id}`} aria-label={`Buy ${type.name}`} className="btn btn-primary">Buy</Link>
                 )}
               </li>
             );
           })}
         </ul>
+
+        {sections && onSale && (
+          <section className="mt-9">
+            <h2 className="text-2xl">Choose your seat</h2>
+            <SeatPicker eventId={id} layout={event.layout as LayoutKey} sections={sections} types={event.ticket_types} />
+          </section>
+        )}
 
         <section className="mt-9">
           <h2 className="text-2xl">Resale tickets</h2>
@@ -81,6 +98,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 <li key={listing.id} className="flex items-center justify-between gap-4 py-4">
                   <div>
                     <p className="font-bold">{listing.typeName}</p>
+                    {listing.section && <p>{seatLabel(listing)}</p>}
                     <p className="text-lg">{rm(listing.price_sen)}</p>
                     <p className="text-sm text-muted">
                       {listing.price_sen < listing.face_value_sen ? `Face value ${rm(listing.face_value_sen)}` : "At face value"}

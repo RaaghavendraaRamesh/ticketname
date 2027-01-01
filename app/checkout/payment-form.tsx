@@ -17,12 +17,13 @@ async function simulatePayment(state: FormState, form: FormData) {
   return pay(state, form);
 }
 
-export function PaymentForm({ type, listing, price, total }: { type?: string; listing?: string; price: number; total: string }) {
+export function PaymentForm({ type, listing, seat, price, total }: { type?: string; listing?: string; seat: Record<string, string | undefined>; price: number; total: string }) {
   const [state, action, pending] = useActionState(simulatePayment, null);
 
   return (
     <form action={action} className="mt-7 grid gap-4">
       {listing ? <input type="hidden" name="listing" value={listing} /> : <input type="hidden" name="type" value={type} />}
+      {Object.entries(seat).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
       <input type="hidden" name="price" value={price} />
       <fieldset className="grid gap-2">
         <legend className="display mb-1 text-xl">Pay with</legend>

@@ -61,9 +61,21 @@ export async function pay(_: FormState, form: FormData): Promise<FormState> {
         p_ticket_type_id: String(form.get("type")),
         p_price_sen: Number(form.get("price")),
         p_payment_method: method,
+        ...(form.get("section") && {
+          p_section: String(form.get("section")),
+          p_row: Number(form.get("row")),
+          p_seat: Number(form.get("seat")),
+        }),
       });
   if (error) return { error: message(error) };
   redirect(`/orders/${data}`);
+}
+
+// Seats already sold in one section, as "row-seat".
+export async function takenSeats(eventId: string, section: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("taken_seats", { p_event_id: eventId, p_section: section }).throwOnError();
+  return data.map((seat) => `${seat.seat_row}-${seat.seat_number}`);
 }
 
 export async function listTicket(_: FormState, form: FormData): Promise<FormState> {
@@ -88,6 +100,9 @@ export type ScanResult = {
   used_at?: string;
   name?: string;
   ticket_type?: string;
+  section?: string;
+  seat_row?: number;
+  seat_number?: number;
   error?: string;
 };
 
@@ -104,7 +119,8 @@ export type EventInput = {
   description: string;
   poster: string;
   startsAt: string;
-  types: { id?: string; name: string; price: string; capacity: string }[];
+  layout: string | null; // fixed once the event exists
+  types: { id?: string; tier?: number; name: string; price: string; capacity: string }[];
 };
 
 export async function saveEvent(id: string | null, { startsAt, types, ...event }: EventInput): Promise<FormState> {
@@ -114,6 +130,7 @@ export async function saveEvent(id: string | null, { startsAt, types, ...event }
     p_event: { ...event, starts_at: fromDateInput(startsAt) },
     p_types: types.map((type) => ({
       id: type.id,
+      tier: type.tier,
       name: type.name,
       price_sen: Math.round(Number(type.price) * 100),
       capacity: Number(type.capacity),

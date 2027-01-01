@@ -142,7 +142,7 @@ function Result({ result, onNext }: { result: ScanResult; onNext: () => void }) 
         <h2 id="result" className="text-6xl">{valid ? "Valid" : result.result === "error" ? "Not checked" : "Not valid"}</h2>
         <div id="reason" className="max-w-sm text-2xl font-bold">
           {result.result === "valid" ? (
-            <p>{result.name}<br />{result.ticket_type}</p>
+            <p>{result.name}<br />{result.ticket_type}{result.section && <><br />Section {result.section}, Row {result.seat_row}, Seat {result.seat_number}</>}</p>
           ) : (
             <p>{result.error ?? REASONS[result.result]}</p>
           )}

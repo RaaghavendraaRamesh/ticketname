@@ -92,6 +92,26 @@ test("buy, resell, scan and watch the dashboard", async ({ browser }) => {
   await expect(fan.getByText("We could not find that")).toBeVisible();
 });
 
+test("choose a seat on the stadium map", async ({ browser }) => {
+  const page = await phone(browser);
+  await switchTo(page, "Ali", "/");
+  await page.getByRole("link", { name: /Gema Raksasa/ }).click();
+  await page.getByRole("button", { name: /^Section 110,/ }).click();
+  const seat = page.getByRole("button", { name: /^Row 7, Seat \d+$/ }).first();
+  const name = (await seat.getAttribute("aria-label"))!;
+  await seat.click();
+  await page.getByRole("link", { name: /Buy this seat/ }).click();
+  await expect(page.getByText(`Section 110, ${name}`)).toBeVisible();
+  await payAndOpenTicket(page);
+  await expect(page.getByText(`Section 110, ${name}`).first()).toBeVisible();
+
+  // The seat is now taken for everyone
+  await page.goto("/");
+  await page.getByRole("link", { name: /Gema Raksasa/ }).click();
+  await page.getByLabel("Section", { exact: true }).selectOption("110");
+  await expect(page.getByRole("button", { name: `${name}, taken` })).toBeDisabled();
+});
+
 async function phone(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   return context.newPage();

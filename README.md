@@ -1,6 +1,6 @@
 # TicketName demo
 
-A Malaysian event ticketing demo. Fans buy tickets and can resell only tickets bought here, at face value or less. All events, people and payments are fictional.
+A Malaysian event ticketing demo. Fans buy tickets and can resell only tickets bought here, at face value or less. All events, people and payments are fictional. Two events use numbered seats on illustrative layouts of TM National Stadium and Unifi Arena in Bukit Jalil. These are not the venues' official seating plans.
 
 ## Set up Supabase
 
@@ -11,7 +11,7 @@ A Malaysian event ticketing demo. Fans buy tickets and can resell only tickets b
    npx supabase link --project-ref YOUR_PROJECT_REF
    npx supabase db push
    ```
-   Without a terminal: open the SQL Editor and run the three files in `supabase/migrations`, in order.
+   Without a terminal: open the SQL Editor and run the files in `supabase/migrations`, in order.
 3. In Project Settings > API Keys, copy the project URL, publishable key and secret key.
 
 ## Set up Vercel

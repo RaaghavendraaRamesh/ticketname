@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EmptyState, SwitchPrompt } from "@/components/messages";
 import { Poster } from "@/components/poster";
 import { StatusBadge } from "@/components/status-badge";
-import { shortDate, time } from "@/lib/format";
+import { seatLabel, shortDate, time } from "@/lib/format";
 import { createClient, getProfile } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My Tickets" };
@@ -15,7 +15,7 @@ export default async function TicketsPage() {
   const supabase = await createClient();
   const { data: passes } = await supabase
     .from("ticket_codes")
-    .select("id, cancelled_at, tickets(status), ticket_types(name, events(title, venue, starts_at, poster))")
+    .select("id, cancelled_at, tickets(status, section, seat_row, seat_number), ticket_types(name, events(title, venue, starts_at, poster))")
     .order("cancelled_at", { nullsFirst: true })
     .order("created_at", { ascending: false })
     .throwOnError();
@@ -40,6 +40,7 @@ export default async function TicketsPage() {
                     <p className="text-lg leading-tight font-extrabold">{event.title}</p>
                     <p className="text-sm">{shortDate(event.starts_at)}, {time(event.starts_at)}</p>
                     <p className="text-sm text-muted">{name}</p>
+                    {pass.tickets?.section && <p className="text-sm font-semibold">{seatLabel(pass.tickets)}</p>}
                     <p className="mt-1"><StatusBadge status={pass.cancelled_at ? "cancelled" : pass.tickets!.status} /></p>
                   </div>
                 </Link>

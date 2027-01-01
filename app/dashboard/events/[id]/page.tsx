@@ -6,7 +6,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { SwitchPrompt } from "@/components/messages";
 import { SoldBar, Stats } from "@/components/stats";
 import { StatusBadge } from "@/components/status-badge";
-import { count, longDate, rm, shortDate, time } from "@/lib/format";
+import { count, longDate, rm, seatLabel, shortDate, time } from "@/lib/format";
 import { createClient, getProfile } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Event dashboard" };
@@ -23,7 +23,7 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
     supabase.from("events").select("*, ticket_types(*)").eq("id", id).eq("organiser_id", profile.id)
       .order("price_sen", { referencedTable: "ticket_types", ascending: false }).maybeSingle(),
     supabase.from("event_stats").select("*").eq("event_id", id).maybeSingle(),
-    supabase.from("tickets").select("id, status, used_at, created_at, profiles(name), ticket_types(name), listings(id)")
+    supabase.from("tickets").select("id, status, used_at, created_at, section, seat_row, seat_number, profiles(name), ticket_types(name), listings(id)")
       .eq("event_id", id).eq("listings.status", "sold").order("created_at", { ascending: false }).limit(ATTENDEE_LIMIT),
   ]);
   if (!event || !stats || !tickets) notFound();
@@ -73,6 +73,7 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
                 <div>
                   <p className="font-bold">{ticket.profiles.name}</p>
                   <p className="text-sm text-muted">{ticket.ticket_types.name}{ticket.listings.length > 0 && ", bought on resale"}</p>
+                  {ticket.section && <p className="text-sm text-muted">{seatLabel(ticket)}</p>}
                 </div>
                 <div className="text-right">
                   <StatusBadge status={ticket.status} />

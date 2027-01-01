@@ -89,6 +89,44 @@ export const POSTERS = {
       </>
     ),
   },
+  stadium: {
+    label: "Stadium night",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#10194a" />
+        <path d="M70 0 20 190h110zM330 0l50 190H270z" fill="#26358f" />
+        <path d="M160 0l-40 190h90zM240 0l40 190h-90z" fill="#3a4cc4" />
+        <path d="M0 110c60-34 130-50 200-50s140 16 200 50v90H0z" fill="#f0468a" />
+        <path d="M0 128c60-32 130-46 200-46s140 14 200 46v72H0z" fill="#b92a78" />
+        <path d="M0 148c60-28 130-40 200-40s140 12 200 40v60H0z" fill="#7c1d66" />
+        <path d="M128 128h144v46H128z" fill="#10194a" />
+        <path d="M138 134h124v34H138z" fill="#ffd24a" />
+        <path d="M138 168l40-22 26 12 30-20 28 30z" fill="#ff8a3c" />
+        <path d="M0 176c70-16 130-20 200-20s130 4 200 20v144H0z" fill="#0a0f30" />
+        <g fill="#ffd24a">
+          {TRACK.map((i) => <circle key={i} cx={24 + i * 44} cy={200 + ((i * 7) % 3) * 9} r="3" />)}
+        </g>
+      </>
+    ),
+  },
+  arena: {
+    label: "Arena lights",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#00606b" />
+        <path d="M200-40 20 210h90zM200-40l180 250h-90z" fill="#0a8a92" />
+        <path d="M200-40 130 210h140z" fill="#3cc4bd" />
+        <g fill="none" strokeWidth="13">
+          <ellipse cx="200" cy="62" rx="150" ry="34" stroke="#ffe9a8" />
+          <ellipse cx="200" cy="96" rx="112" ry="25" stroke="#ff9d5c" />
+          <ellipse cx="200" cy="124" rx="76" ry="17" stroke="#f2545b" />
+        </g>
+        <path d="M0 196c70-20 130-26 200-26s130 6 200 26v124H0z" fill="#013a44" />
+        <path d="M140 176h120l14 20H126z" fill="#ffe9a8" />
+        <path d="M0 226c40-12 60 6 100-2s60-10 100-2 60 12 100 2 70-8 100 4v92H0z" fill="#01242c" />
+      </>
+    ),
+  },
 };
 
 export type PosterKey = keyof typeof POSTERS;

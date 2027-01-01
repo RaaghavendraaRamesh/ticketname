@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { LiveRefresh } from "@/components/live-refresh";
 import { SwitchPrompt } from "@/components/messages";
 import { StatusBadge } from "@/components/status-badge";
-import { longDate, rm, shortDate, time } from "@/lib/format";
+import { longDate, rm, seatLabel, shortDate, time } from "@/lib/format";
 import { getPass } from "@/lib/pass";
 import { createClient, getProfile } from "@/lib/supabase/server";
 import { CancelListing } from "./cancel-listing";
@@ -24,6 +24,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
       <LiveRefresh filter={`id=eq.${pass.ticket_id}`} />
       <h1 className="text-3xl">{event.title}</h1>
       <p className="mt-1 font-semibold">{typeName}</p>
+      {pass.tickets?.section && <p className="text-lg font-bold">{seatLabel(pass.tickets)}</p>}
       <p className="mt-2">{longDate(event.starts_at)}, {time(event.starts_at)}</p>
       <p className="text-muted">{event.venue}</p>
 
@@ -47,7 +48,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
 
       {pass.status === "active" && (
         <div className="mt-5 grid gap-3">
-          <WalletPass code={pass.code} holder={profile.name} typeName={typeName} event={event} />
+          <WalletPass code={pass.code} holder={profile.name} typeName={typeName} seat={seatLabel(pass.tickets)} event={event} />
           <Link href={`/tickets/${pass.id}/resell`} className="btn btn-quiet">Resell</Link>
         </div>
       )}

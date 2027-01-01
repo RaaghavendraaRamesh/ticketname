@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { saveEvent, type EventInput, type FormState } from "@/app/actions";
 import { FormError } from "@/components/messages";
 import { Poster, POSTERS, type PosterKey } from "@/components/poster";
+import { LAYOUTS, type LayoutKey } from "@/lib/layouts";
 
 type TypeRow = EventInput["types"][number] & { key: string; sold?: number };
 
@@ -12,11 +13,22 @@ const newType = (): TypeRow => ({ key: crypto.randomUUID(), name: "", price: "",
 
 export function EventForm({ id, initial }: { id: string | null; initial?: Omit<EventInput, "types"> & { types: TypeRow[] } }) {
   const [types, setTypes] = useState<TypeRow[]>(initial?.types ?? [{ key: "first", name: "", price: "", capacity: "" }]);
+  const [layout, setLayout] = useState(initial?.layout ?? null);
   const [state, setState] = useState<FormState>(null);
   const [pending, startTransition] = useTransition();
 
   const change = (key: string, values: Partial<TypeRow>) =>
     setTypes((rows) => rows.map((row) => (row.key === key ? { ...row, ...values } : row)));
+
+  // A seating layout decides the ticket types: one for each level, with its own price.
+  const chooseLayout = (key: string) => {
+    setLayout(key || null);
+    setTypes(
+      key
+        ? LAYOUTS[key as LayoutKey].tiers.map((name, i) => ({ key: `tier-${i + 1}`, tier: i + 1, name, price: "", capacity: "" }))
+        : [newType()],
+    );
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,7 +43,8 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
           description: text("description"),
           poster: text("poster"),
           startsAt: text("startsAt"),
-          types: types.map(({ id, name, price, capacity }) => ({ id, name, price, capacity })),
+          layout,
+          types: types.map(({ id, tier, name, price, capacity }) => ({ id, tier, name, price, capacity })),
         }).catch(() => ({ error: "No connection. Check your internet and try again." })),
       );
     });
@@ -41,7 +54,16 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
     <form onSubmit={submit} className="grid gap-5">
       <Field name="title" label="Event name" maxLength={80} defaultValue={initial?.title} />
       <Field name="artist" label="Artist or performers" maxLength={80} defaultValue={initial?.artist} />
-      <Field name="venue" label="Venue" maxLength={120} defaultValue={initial?.venue} />
+      {!id && (
+        <div>
+          <label htmlFor="layout" className="label">Seating</label>
+          <select id="layout" value={layout ?? ""} onChange={(e) => chooseLayout(e.target.value)} className="field">
+            <option value="">General admission, no seat numbers</option>
+            {Object.entries(LAYOUTS).map(([key, { name }]) => <option key={key} value={key}>{name}, numbered seats</option>)}
+          </select>
+        </div>
+      )}
+      <Field key={layout} name="venue" label="Venue" maxLength={120} defaultValue={initial?.venue ?? (layout ? LAYOUTS[layout as LayoutKey].venue : "")} />
       <Field name="startsAt" label="Date and time (Malaysia time)" type="datetime-local" defaultValue={initial?.startsAt} />
       <div>
         <label htmlFor="description" className="label">Description</label>
@@ -72,7 +94,7 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
                 <label htmlFor={`name-${row.key}`} className="label">Name</label>
                 <input id={`name-${row.key}`} required maxLength={40} value={row.name} onChange={(e) => change(row.key, { name: e.target.value })} className="field" />
               </div>
-              {!row.id && types.length > 1 && (
+              {!row.id && !row.tier && types.length > 1 && (
                 <button type="button" aria-label={`Remove ticket type ${i + 1}`} onClick={() => setTypes(types.filter((t) => t !== row))} className="grid size-12 place-items-center">
                   <X aria-hidden />
                 </button>
@@ -82,14 +104,16 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
               <label htmlFor={`price-${row.key}`} className="label">Price (RM)</label>
               <input id={`price-${row.key}`} required type="number" inputMode="decimal" min={1} max={100000} step="0.01" value={row.price} onChange={(e) => change(row.key, { price: e.target.value })} className="field" />
             </div>
-            <div>
+            {row.tier ? (
+              <p className="self-end pb-3 font-semibold">{row.capacity ? `${row.capacity} seats` : "Seats set by the layout"}</p>
+            ) : <div>
               <label htmlFor={`capacity-${row.key}`} className="label">Capacity</label>
               <input id={`capacity-${row.key}`} required type="number" inputMode="numeric" min={row.sold || 1} max={100000} value={row.capacity} onChange={(e) => change(row.key, { capacity: e.target.value })} className="field" />
-            </div>
+            </div>}
             {row.sold !== undefined && <p className="col-span-2 text-sm text-muted">{row.sold} sold. Tickets already sold keep their original price.</p>}
           </div>
         ))}
-        <button type="button" onClick={() => setTypes([...types, newType()])} className="btn btn-quiet"><Plus size={20} aria-hidden /> Add ticket type</button>
+        {!layout && <button type="button" onClick={() => setTypes([...types, newType()])} className="btn btn-quiet"><Plus size={20} aria-hidden /> Add ticket type</button>}
       </fieldset>
 
       <FormError state={state} />

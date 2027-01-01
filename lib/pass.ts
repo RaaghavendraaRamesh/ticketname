@@ -8,7 +8,7 @@ export async function getPass(id: string) {
   const supabase = await createClient();
   const { data: pass } = await supabase
     .from("ticket_codes")
-    .select("*, tickets(status, used_at, face_value_sen), ticket_types(name, events(title, artist, venue, starts_at, poster))")
+    .select("*, tickets(status, used_at, face_value_sen, section, seat_row, seat_number), ticket_types(name, events(title, artist, venue, starts_at, poster))")
     .eq("id", id)
     .maybeSingle();
   if (!pass) notFound();

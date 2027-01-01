@@ -14,6 +14,10 @@ export const timeWithSeconds = format({ hour: "numeric", minute: "2-digit", seco
 export const count = (n: number) => n.toLocaleString("en-MY");
 export const groupCode = (code: string) => code.match(/.{1,4}/g)!.join(" ");
 
+// Null for events without numbered seats.
+export const seatLabel = (seat: { section: string | null; seat_row: number | null; seat_number: number | null } | null) =>
+  seat?.section ? `Section ${seat.section}, Row ${seat.seat_row}, Seat ${seat.seat_number}` : null;
+
 // Same rounding as private.create_order(), which sets the amount actually charged.
 export const serviceFee = (sen: number) => Math.floor((sen * 5 + 50) / 100);
 

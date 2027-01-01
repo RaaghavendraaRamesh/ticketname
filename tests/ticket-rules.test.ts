@@ -2,6 +2,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { ACCOUNTS, ensureLogin } from "@/lib/accounts";
+import { drawLayout, LAYOUTS, type LayoutKey } from "@/lib/layouts";
 
 process.loadEnvFile(".env.local");
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -283,7 +284,7 @@ describe("access", () => {
 
   test("the seller is not revealed to other fans", async () => {
     expect((await siti.from("listings").select("seller_id")).error?.code).toBe("42501");
-    expect(await must(siti.from("listings").select("id"))).toHaveLength(3);
+    expect(await must(siti.from("listings").select("id"))).toHaveLength(5);
   });
 
   test("only fans can buy", async () => {
@@ -325,5 +326,69 @@ describe("organisers", () => {
     expect(await stats()).toMatchObject({ sold: 1, resold: 1, checked_in: 1, revenue_sen: 9500 });
     expect(await must(rival.from("event_stats").select("*"))).toHaveLength(0);
     expect(await must(rival.from("tickets").select("id"))).toHaveLength(0);
+  });
+});
+
+describe("numbered seats", () => {
+  const STADIUM = "00000000-0000-4000-8000-0000000000a4";
+  const tier = (n: number) => must(admin.from("ticket_types").select("*").eq("event_id", STADIUM).eq("tier", n).single());
+  const buySeat = (client: SupabaseClient, type: { id: string; price_sen: number }, section?: string, row?: number, seat?: number) =>
+    client.rpc("buy_ticket", {
+      p_ticket_type_id: type.id, p_price_sen: type.price_sen, p_payment_method: "fpx", p_section: section, p_row: row, p_seat: seat,
+    });
+  // Seats in section 110 that the demo data left free.
+  const freeSeats = async () => {
+    const taken = new Set((await must(anon.rpc("taken_seats", { p_event_id: STADIUM, p_section: "110" }))).map((s: { seat_row: number; seat_number: number }) => `${s.seat_row}-${s.seat_number}`));
+    return Array.from({ length: 600 }, (_, i) => [1 + Math.floor(i / 30), 1 + (i % 30)]).filter(([r, n]) => !taken.has(`${r}-${n}`));
+  };
+
+  test("two people buying one seat at once: exactly one succeeds", async () => {
+    const level1 = await tier(2);
+    const seats = (await freeSeats()).slice(0, 10);
+    for (const [row, seat] of seats) {
+      const results = await Promise.all([ali, siti, ali, siti].map((c) => buySeat(c, level1, "110", row, seat)));
+      expect(results.filter((r) => !r.error)).toHaveLength(1);
+      for (const r of results) if (r.error) expect(r.error.message).toContain("Someone just took that seat");
+    }
+    expect((await tier(2)).sold).toBe(level1.sold + 10); // failed attempts use no capacity
+  });
+
+  test("the seat must exist and belong to the price paid", async () => {
+    const level3 = await tier(4);
+    for (const [section, row, seat] of [[undefined, undefined, undefined], ["F1", 1, 1], ["301", 1, 1], ["310", 25, 1], ["310", 1, 37], ["310", 0, 1]] as const) {
+      expect((await buySeat(ali, level3, section, row, seat)).error?.message, String(section)).toContain("Choose a seat");
+    }
+    expect((await buySeat(ali, await typeNamed("Stalls"), "110", 1, 1)).error?.message).toContain("does not have numbered seats");
+  });
+
+  test("the seat follows the ticket through resale and check-in", async () => {
+    const [[row, number]] = await freeSeats();
+    const seat = { section: "110", seat_row: row, seat_number: number };
+    const old = await pass(ali, await must(buySeat(ali, await tier(2), "110", row, number)));
+    const listing = await must(list(ali, old.ticket_id, 48800));
+    expect(await must(anon.from("listings").select("section, seat_row, seat_number").eq("id", listing).single())).toEqual(seat);
+    const fresh = await pass(siti, await must(buyListing(siti, listing)));
+    expect((await checkIn(staff, old.code, STADIUM)).result).toBe("resold");
+    expect(await checkIn(staff, fresh.code, STADIUM)).toEqual({ result: "valid", name: "Siti", ticket_type: "Level 1", ...seat });
+  });
+
+  test("the drawn maps and the database have the same sections", async () => {
+    for (const layout of Object.keys(LAYOUTS) as LayoutKey[]) {
+      const rows = await must(admin.from("layout_sections").select("section, tier").eq("layout", layout));
+      const drawn = new Set(drawLayout(layout).map((block) => block.name));
+      expect(rows.filter((row) => !drawn.has(row.section))).toEqual([]);
+      expect(Math.max(...rows.map((row) => row.tier))).toBe(LAYOUTS[layout].tiers.length);
+    }
+  });
+
+  test("organisers create seated events, and seats set the capacity", async () => {
+    const event = { title: "Seated", artist: "Someone", venue: "Arena", description: "", poster: "arena", starts_at: "2099-01-01T20:00:00+08:00", layout: "unifi_arena" };
+    const types = LAYOUTS.unifi_arena.tiers.map((name, i) => ({ name, tier: i + 1, price_sen: 10000, capacity: 99999 }));
+    const id = await must(organiser.rpc("save_event", { p_event_id: null, p_event: event, p_types: types }));
+    const saved = await must(organiser.from("ticket_types").select("id, name, price_sen, capacity").eq("event_id", id).order("tier"));
+    expect(saved.map((type) => type.capacity)).toEqual([1440, 4004, 6528]);
+    const edited = await organiser.rpc("save_event", { p_event_id: id, p_event: event, p_types: saved.map((type) => ({ ...type, capacity: 1 })) });
+    expect(edited.error).toBeNull();
+    expect((await must(organiser.from("ticket_types").select("capacity").eq("event_id", id).order("tier")))[0].capacity).toBe(1440);
   });
 });
