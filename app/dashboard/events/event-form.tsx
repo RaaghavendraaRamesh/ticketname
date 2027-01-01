@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { saveEvent, type EventInput, type FormState } from "@/app/actions";
 import { FormError } from "@/components/messages";
 import { Poster, POSTERS, type PosterKey } from "@/components/poster";
+import { CATEGORIES } from "@/lib/categories";
 import { LAYOUTS, type LayoutKey } from "@/lib/layouts";
 
 type TypeRow = EventInput["types"][number] & { key: string; sold?: number };
@@ -14,6 +15,7 @@ const newType = (): TypeRow => ({ key: crypto.randomUUID(), name: "", price: "",
 export function EventForm({ id, initial }: { id: string | null; initial?: Omit<EventInput, "types"> & { types: TypeRow[] } }) {
   const [types, setTypes] = useState<TypeRow[]>(initial?.types ?? [{ key: "first", name: "", price: "", capacity: "" }]);
   const [layout, setLayout] = useState(initial?.layout ?? null);
+  const poster = initial?.poster ?? "skyline";
   const [state, setState] = useState<FormState>(null);
   const [pending, startTransition] = useTransition();
 
@@ -42,6 +44,7 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
           venue: text("venue"),
           description: text("description"),
           poster: text("poster"),
+          category: text("category"),
           startsAt: text("startsAt"),
           layout,
           types: types.map(({ id, tier, name, price, capacity }) => ({ id, tier, name, price, capacity })),
@@ -54,6 +57,12 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
     <form onSubmit={submit} className="grid gap-5">
       <Field name="title" label="Event name" maxLength={80} defaultValue={initial?.title} />
       <Field name="artist" label="Artist or performers" maxLength={80} defaultValue={initial?.artist} />
+      <div>
+        <label htmlFor="category" className="label">Category</label>
+        <select id="category" name="category" defaultValue={initial?.category} className="field">
+          {Object.entries(CATEGORIES).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </div>
       {!id && (
         <div>
           <label htmlFor="layout" className="label">Seating</label>
@@ -75,9 +84,9 @@ export function EventForm({ id, initial }: { id: string | null; initial?: Omit<E
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(Object.keys(POSTERS) as PosterKey[]).map((key) => (
             <label key={key} className="cursor-pointer overflow-hidden rounded-xl border-2 border-line has-checked:border-accent">
-              <div className="aspect-5/4"><Poster art={key} /></div>
+              <div className="aspect-5/4"><Poster art={poster.split(":")[0] === key ? poster : key} /></div>
               <span className="flex min-h-11 items-center gap-2 px-3 text-sm font-semibold">
-                <input type="radio" name="poster" value={key} defaultChecked={key === (initial?.poster ?? "skyline")} className="size-4 accent-accent" />
+                <input type="radio" name="poster" value={poster.split(":")[0] === key ? poster : key} defaultChecked={poster.split(":")[0] === key} className="size-4 accent-accent" />
                 {POSTERS[key].label}
               </span>
             </label>

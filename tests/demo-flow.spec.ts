@@ -17,7 +17,7 @@ test("the empty home page fills itself after a reset", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("No upcoming events")).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Reset demo" }).click();
-  await expect(page.getByRole("link", { name: new RegExp(EVENT) })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(EVENT) }).first()).toBeVisible();
 });
 
 test("buy, resell, scan and watch the dashboard", async ({ browser }) => {
@@ -95,7 +95,7 @@ test("buy, resell, scan and watch the dashboard", async ({ browser }) => {
 test("choose a seat on the stadium map", async ({ browser }) => {
   const page = await phone(browser);
   await switchTo(page, "Ali", "/");
-  await page.getByRole("link", { name: /Gema Raksasa/ }).click();
+  await openEvent(page, "Gema Raksasa");
   await page.getByRole("button", { name: /^Section 110,/ }).click();
   const seat = page.getByRole("button", { name: /^Row 7, Seat \d+$/ }).first();
   const name = (await seat.getAttribute("aria-label"))!;
@@ -106,8 +106,7 @@ test("choose a seat on the stadium map", async ({ browser }) => {
   await expect(page.getByText(`Section 110, ${name}`).first()).toBeVisible();
 
   // The seat is now taken for everyone
-  await page.goto("/");
-  await page.getByRole("link", { name: /Gema Raksasa/ }).click();
+  await openEvent(page, "Gema Raksasa");
   await page.getByLabel("Section", { exact: true }).selectOption("110");
   await expect(page.getByRole("button", { name: `${name}, taken` })).toBeDisabled();
 });
@@ -125,8 +124,23 @@ async function switchTo(page: Page, account: string, home: string) {
   await expect(page.getByRole("banner").getByRole("button", { name: `Demo ${account}` })).toBeVisible();
 }
 
-async function openEvent(page: Page) {
-  await page.getByRole("link", { name: new RegExp(EVENT) }).click();
+test("search and categories narrow the events", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sports", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sports" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Southern Charity Cup/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Static Season/ })).toHaveCount(0);
+  await page.getByRole("searchbox").fill("penang");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("link", { name: /Island Beats Weekender/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Southern Charity Cup/ })).toHaveCount(0);
+});
+
+async function openEvent(page: Page, title = EVENT) {
+  await page.goto("/");
+  await page.getByRole("searchbox").fill(title);
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("main").getByRole("link", { name: new RegExp(title) }).click();
   await expect(page.getByRole("heading", { name: "Resale tickets" })).toBeVisible();
 }
 

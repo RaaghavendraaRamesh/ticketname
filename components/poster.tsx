@@ -127,14 +127,141 @@ export const POSTERS = {
       </>
     ),
   },
+  run: {
+    label: "Night run",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#1b1464" />
+        <circle cx="318" cy="62" r="30" fill="#ffe08a" />
+        <path d="M0 150c80-40 150-30 220-14s120 6 180-20v204H0z" fill="#2c1f94" />
+        <path d="M400 128C250 128 250 190 130 196S-20 240 0 320h300C240 250 300 176 400 170z" fill="#ff5d3b" />
+        <path d="M400 142C280 146 270 200 160 210S30 250 60 320" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray="18 14" />
+        <g transform="translate(36 42)">
+        <g stroke="#ffe08a" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d="M150 104l-22 40 26 20-14 34M128 144l-34 20-24-8M142 112l-34 4-14 24M148 112l20 26 26-8" />
+        </g>
+        <circle cx="164" cy="80" r="16" fill="#ffe08a" />
+        </g>
+      </>
+    ),
+  },
+  pitch: {
+    label: "Football",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#12306b" />
+        <path d="M0 60h400v90H0z" fill="#1f4a9e" />
+        <path d="M0 84h400M0 108h400M0 130h400" stroke="#7fa8f0" strokeWidth="7" strokeDasharray="7 11" />
+        <path d="M0 150h400v170H0z" fill="#1f9d55" />
+        <path d="M0 150h400l0 34H0zM0 226h400v46H0z" fill="#27b364" />
+        <path d="M110 190V92h180v98" fill="none" stroke="#fff" strokeWidth="8" />
+        <path d="M130 96v92M155 96v92M180 96v92M205 96v92M230 96v92M255 96v92M114 118h172M114 142h172M114 166h172" stroke="#fff" strokeOpacity="0.45" strokeWidth="2" />
+        <path d="M0 190h400M60 190 20 262h360l-40-72" fill="none" stroke="#fff" strokeWidth="5" />
+        <circle cx="200" cy="232" r="32" fill="#fff" />
+        <path d="M200 216l15 11-6 18h-18l-6-18z" fill="#14161f" />
+        <path d="M200 216v-15M215 227l15-6M209 245l10 12M191 245l-10 12M185 227l-15-6" stroke="#14161f" strokeWidth="4" />
+      </>
+    ),
+  },
+  court: {
+    label: "Match day",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#0b7a53" />
+        <path d="M90 40h220l90 280H0z" fill="#10996a" />
+        <path d="M90 40h220l90 280H0zM59 138h282M200 40v98M104 40 30 320M296 40l74 280" fill="none" stroke="#fff" strokeWidth="5" />
+        <path d="M40 108h320v46H40z" fill="#fff" fillOpacity="0.28" />
+        <path d="M34 106h332" stroke="#fff" strokeWidth="6" />
+        <g transform="translate(30 78) rotate(28 262 76)">
+          <path d="M240 20h44l-12 62h-20z" fill="#fff" />
+          <path d="M251 22l4 58M262 22v58M273 22l-4 58" stroke="#b9c6d8" strokeWidth="3" />
+          <path d="M250 80h24v8a12 12 0 0 1-24 0z" fill="#ffcf33" />
+        </g>
+      </>
+    ),
+  },
+  strings: {
+    label: "Concert hall",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#5a1220" />
+        <path d="M0 0h70c0 130-20 210-70 260zM400 0h-70c0 130 20 210 70 260z" fill="#8f1d31" />
+        <path d="M0 0h34c0 110-10 170-34 210zM400 0h-34c0 110 10 170 34 210z" fill="#b92c42" />
+        <ellipse cx="200" cy="262" rx="190" ry="60" fill="#3c0a14" />
+        <g transform="rotate(14 200 130)">
+          <path d="M194-20h12v130h-12z" fill="#2a0a0c" />
+          <path d="M200 84c34 0 50 20 44 46-3 14-14 18-14 30s20 18 22 46c2 36-22 54-52 54s-54-18-52-54c2-28 22-34 22-46s-11-16-14-30c-6-26 10-46 44-46z" fill="#e0893a" />
+          <path d="M200 84c34 0 50 20 44 46-3 14-14 18-14 30s20 18 22 46c2 36-22 54-52 54z" fill="#c26d25" />
+          <path d="M176 158c-8 8 6 22-2 32M224 158c8 8-6 22 2 32" stroke="#2a0a0c" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <path d="M196-10v226M200-10v226M204-10v226" stroke="#ffe9c4" strokeWidth="1.5" />
+          <path d="M188 196h24v8h-24z" fill="#2a0a0c" />
+        </g>
+      </>
+    ),
+  },
+  mic: {
+    label: "Comedy night",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#f7b500" />
+        <path d="M120-20h110l110 300H20z" fill="#ffd34d" />
+        <ellipse cx="180" cy="270" rx="170" ry="34" fill="#ffe48c" />
+        <path d="M176 166h10v100h-10zM146 262h70v10h-70z" fill="#23202b" />
+        <g transform="translate(0 44) rotate(-24 196 84)">
+          <path d="M180 90h34l-7 66h-20z" fill="#23202b" />
+          <rect x="172" y="28" width="50" height="62" rx="25" fill="#8a8796" />
+          <path d="M197 28a25 25 0 0 1 25 25v12a25 25 0 0 1-25 25z" fill="#6a6776" />
+          <path d="M170 64h54v10h-54z" fill="#e5383b" />
+        </g>
+        <path d="M268 40h94a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14h-58l-26 22 4-22h-14a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#e5383b" />
+        <path d="M282 66h66M282 86h44" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+      </>
+    ),
+  },
+  expo: {
+    label: "Exhibition",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#ff7f50" />
+        <circle cx="70" cy="60" r="90" fill="#ff9a70" />
+        <path d="M0 210h400v110H0z" fill="#c4472a" />
+        <path d="M52 110h120v110H52z" fill="#1f4e9c" />
+        <path d="M52 110h60v110H52z" fill="#2b66c6" />
+        <path d="M40 84h144l12 34H28z" fill="#fff" />
+        <path d="M64 84h24l-6 34H54zM112 84h24l4 34h-28zM160 84h24l12 34h-28z" fill="#ffd23f" />
+        <circle cx="290" cy="150" r="58" fill="#ffd23f" />
+        <path d="M290 92a58 58 0 0 1 0 116z" fill="#f0b400" />
+        <circle cx="270" cy="140" r="7" fill="#23202b" /><circle cx="310" cy="140" r="7" fill="#23202b" />
+        <path d="M264 166c16 18 36 18 52 0" stroke="#23202b" strokeWidth="7" fill="none" strokeLinecap="round" />
+        <path d="M240 92l14-34 24 30zM340 92l-14-34-24 30z" fill="#ffd23f" />
+      </>
+    ),
+  },
+  summit: {
+    label: "Talks and ideas",
+    art: (
+      <>
+        <rect width="400" height="320" fill="#dfe7ff" />
+        <circle cx="288" cy="86" r="48" fill="#ff8552" />
+        <path d="M0 240 120 90l90 110 60-66 130 126v60H0z" fill="#5b78e8" />
+        <path d="M120 90l90 110-46 60-44-60z" fill="#3f59c4" />
+        <path d="M120 90l-34 42 20 12 16-10 18 12 12-16zM270 134l-24 26 16 8 12-8 16 10 10-8z" fill="#fff" />
+        <path d="M116 30h8v62h-8z" fill="#23202b" />
+        <path d="M124 30h56l-14 16 14 16h-56z" fill="#ff8552" />
+        <path d="M0 262c90-30 170-10 240-16s110-10 160 6v68H0z" fill="#1d2b70" />
+      </>
+    ),
+  },
 };
 
 export type PosterKey = keyof typeof POSTERS;
 
+// art is an artwork name with an optional colour shift in degrees, such as "pulse:150".
 export function Poster({ art, className = "" }: { art: string; className?: string }) {
+  const [name, hue] = art.split(":");
   return (
-    <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden className={`block size-full ${className}`}>
-      {(POSTERS[art as PosterKey] ?? POSTERS.skyline).art}
+    <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden className={`block size-full ${className}`} style={hue ? { filter: `hue-rotate(${Number(hue)}deg)` } : undefined}>
+      {(POSTERS[name as PosterKey] ?? POSTERS.skyline).art}
     </svg>
   );
 }

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "events": {
                   Row: {
-                    "artist": string,"created_at": string,"description": string,"id": string,"layout": string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
+                    "artist": string,"category": string,"created_at": string,"description": string,"id": string,"layout": string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "artist": string,"created_at"?: string,"description": string,"id"?: string,"layout"?: string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
+                    "artist": string,"category"?: string,"created_at"?: string,"description": string,"id"?: string,"layout"?: string | null,"organiser_id": string,"poster": string,"starts_at": string,"title": string,"venue": string
                   }
                   Update: {
-                    "artist"?: string,"created_at"?: string,"description"?: string,"id"?: string,"layout"?: string | null,"organiser_id"?: string,"poster"?: string,"starts_at"?: string,"title"?: string,"venue"?: string
+                    "artist"?: string,"category"?: string,"created_at"?: string,"description"?: string,"id"?: string,"layout"?: string | null,"organiser_id"?: string,"poster"?: string,"starts_at"?: string,"title"?: string,"venue"?: string
                   }
                   Relationships: [
                     {

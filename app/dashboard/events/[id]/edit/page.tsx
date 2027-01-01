@@ -33,6 +33,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           venue: event.venue,
           description: event.description,
           poster: event.poster,
+          category: event.category,
           layout: event.layout,
           startsAt: toDateInput(event.starts_at),
           types: event.ticket_types.map((type) => ({

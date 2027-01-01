@@ -118,6 +118,7 @@ export type EventInput = {
   venue: string;
   description: string;
   poster: string;
+  category: string;
   startsAt: string;
   layout: string | null; // fixed once the event exists
   types: { id?: string; tier?: number; name: string; price: string; capacity: string }[];
