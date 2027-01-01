@@ -96,7 +96,7 @@ export type PosterKey = keyof typeof POSTERS;
 export function Poster({ art, className = "" }: { art: string; className?: string }) {
   return (
     <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden className={`block size-full ${className}`}>
-      {POSTERS[art as PosterKey].art}
+      {(POSTERS[art as PosterKey] ?? POSTERS.skyline).art}
     </svg>
   );
 }
