@@ -1,5 +1,5 @@
 import type { Database } from "@/lib/database.types";
-import { drawLayout, type LayoutKey } from "@/lib/layouts";
+import { drawLayout, LAYOUTS, type LayoutKey } from "@/lib/layouts";
 
 export type Section = Database["public"]["Functions"]["section_availability"]["Returns"][number];
 
@@ -11,8 +11,7 @@ export function SeatMap({ layout, sections, selected, onSelect }: { layout: Layo
   const byName = new Map(sections.map((section) => [section.section, section]));
   return (
     <svg viewBox="0 0 400 430" role="group" aria-label="Seat map" className="block h-auto w-full touch-manipulation select-none">
-      <path d="M150 133h100l10 34H140z" fill="#111218" />
-      <text x="200" y="155" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">Stage</text>
+      <Centre kind={LAYOUTS[layout].centre} />
       {drawLayout(layout).map(({ name, path, label }) => {
         const section = byName.get(name);
         const left = section ? seatsLeft(section) : 0;
@@ -47,5 +46,25 @@ export function SeatMap({ layout, sections, selected, onSelect }: { layout: Layo
         );
       })}
     </svg>
+  );
+}
+
+// What the seats face.
+function Centre({ kind }: { kind: "stage" | "pitch" | "court" | null }) {
+  if (kind === "pitch" || kind === "court") {
+    return (
+      <g fill="none" stroke="#fff" strokeWidth="2">
+        <rect x="146" y="145" width="108" height="140" rx="3" fill={kind === "pitch" ? "#1f9d55" : "#0b7a53"} stroke="none" />
+        <path d="M152 151h96v128h-96zM152 215h96" />
+        {kind === "pitch" ? <path d="M176 151v20h48v-20M176 279v-20h48v20M218 215a18 18 0 1 1-36 0a18 18 0 1 1 36 0" /> : <path d="M162 151v128M238 151v128M152 193h96M152 237h96M200 151v42M200 237v42" />}
+      </g>
+    );
+  }
+  const top = kind === "stage" ? 133 : 14;
+  return (
+    <>
+      <path d={kind === "stage" ? "M150 133h100l10 34H140z" : "M110 14h180l14 36H96z"} fill="#111218" />
+      <text x="200" y={top + 22} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">Stage</text>
+    </>
   );
 }

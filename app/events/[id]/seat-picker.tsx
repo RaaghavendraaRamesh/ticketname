@@ -53,7 +53,7 @@ export function SeatPicker({ eventId, layout, sections, types }: Props) {
   return (
     <div className="mt-5">
       <SeatMap layout={layout} sections={sections} selected={name} onSelect={choose} />
-      <p className="mt-2 text-sm text-muted">Illustrative layout for this demo, not the venue’s official seating plan. Grey sections are sold out or behind the stage.</p>
+      <p className="mt-2 text-sm text-muted">Illustrative layout for this demo, not the venue’s official seating plan. Grey sections are sold out or not on sale.</p>
 
       <label htmlFor="section" className="label mt-5">Section</label>
       <select id="section" value={name} onChange={(e) => choose(e.target.value)} className="field font-semibold">

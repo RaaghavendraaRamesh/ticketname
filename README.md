@@ -1,6 +1,6 @@
 # TicketName demo
 
-A Malaysian event ticketing demo. Fans buy tickets and can resell only tickets bought here, at face value or less. All events, people and payments are fictional. Two events use numbered seats on illustrative layouts of TM National Stadium and Unifi Arena in Bukit Jalil. These are not the venues' official seating plans.
+A Malaysian event ticketing demo. Fans buy tickets and can resell only tickets bought here, at face value or less. All events, people and payments are fictional. Eleven events use numbered seats on illustrative layouts of real Malaysian venues. These are not the venues' official seating plans.
 
 ## Set up Supabase
 

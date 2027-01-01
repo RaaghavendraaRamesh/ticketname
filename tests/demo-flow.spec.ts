@@ -124,6 +124,16 @@ async function switchTo(page: Page, account: string, home: string) {
   await expect(page.getByRole("banner").getByRole("button", { name: `Demo ${account}` })).toBeVisible();
 }
 
+test("theatres and sports venues have seat maps", async ({ page }) => {
+  for (const [title, section] of [["Puteri Bayu", "102"], ["Southern Charity Cup", "301"]]) {
+    await openEvent(page, title);
+    await page.getByRole("button", { name: new RegExp(`^Section ${section},`) }).click();
+    await page.getByRole("button", { name: /^Row 3, Seat \d+$/ }).first().click();
+    await page.getByRole("link", { name: /Buy this seat/ }).click();
+    await expect(page.getByText(new RegExp(`Section ${section}, Row 3`))).toBeVisible();
+  }
+});
+
 test("search and categories narrow the events", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Sports", exact: true }).click();
