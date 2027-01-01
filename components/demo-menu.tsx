@@ -45,7 +45,7 @@ export function DemoMenu({ profile }: { profile: { id: string; name: string } | 
             }}
           />
           <div className="mt-5 border-t border-line pt-5">
-            <ResetDemo onReset={() => router.refresh()} />
+            <ResetDemo />
           </div>
           <p className="mt-4 text-sm text-muted">Every event, person and payment here is fictional.</p>
         </div>

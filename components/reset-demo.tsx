@@ -1,10 +1,12 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { resetDemo } from "@/app/actions";
 
-export function ResetDemo({ onReset }: { onReset?: () => void }) {
+export function ResetDemo() {
+  const router = useRouter();
   const [message, setMessage] = useState<{ text: string; failed?: boolean }>();
   const [pending, startTransition] = useTransition();
 
@@ -13,7 +15,7 @@ export function ResetDemo({ onReset }: { onReset?: () => void }) {
       setMessage(undefined);
       const result = await resetDemo().catch(() => ({ error: "No connection. Check your internet and try again." }));
       setMessage(result ? { text: result.error, failed: true } : { text: "Demo restored to its starting state." });
-      if (!result) onReset?.();
+      if (!result) router.refresh();
     });
 
   return (

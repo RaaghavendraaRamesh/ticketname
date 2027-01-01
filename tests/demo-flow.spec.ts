@@ -1,10 +1,24 @@
 // The full pitch, start to finish, on three devices at once.
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { CAMERA_FILE } from "../playwright.config";
 
 const EVENT = "The Kite and the Moon";
+
+test("the empty home page fills itself after a reset", async ({ page }) => {
+  process.loadEnvFile(".env.local");
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  expect(url, "This test changes event dates, so it only runs locally").toMatch(/127\.0\.0\.1|localhost/);
+  const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!);
+  await admin.from("events").update({ starts_at: "2000-01-01" }).gt("starts_at", "2000-01-02").throwOnError();
+
+  await page.goto("/");
+  await expect(page.getByText("No upcoming events")).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Reset demo" }).click();
+  await expect(page.getByRole("link", { name: new RegExp(EVENT) })).toBeVisible();
+});
 
 test("buy, resell, scan and watch the dashboard", async ({ browser }) => {
   const fan = await phone(browser);
