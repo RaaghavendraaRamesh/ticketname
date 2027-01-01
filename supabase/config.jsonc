@@ -1,0 +1,11 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "ticketname",
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  // Local development only needs the database, auth, API and realtime.
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

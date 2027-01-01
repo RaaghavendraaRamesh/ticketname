@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-ink: #111218;
+  --color-muted: #5c5f6e;
+  --color-line: #dfe0e6;
+  --color-wash: #f3f3f6;
+  --color-accent: #2a35f0;
+  --color-accent-dark: #1c25b8;
+  --color-valid: #0a7a3f;
+  --color-invalid: #c81e1e;
+  --color-warn: #8a4b00;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+  h1,
+  h2,
+  .display {
+    font-stretch: 118%;
+    @apply font-extrabold tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-accent;
+  }
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-dark;
+  }
+  .btn-quiet {
+    @apply bg-wash text-ink hover:bg-line;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xl border border-[#8b8e9c] bg-white px-4 py-3 text-base;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-bold;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(17 18 24 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
